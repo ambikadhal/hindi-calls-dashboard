@@ -127,6 +127,12 @@ rg=a[a.Language.isin(REG)]; rgl=rg.groupby(['code','Language']).size(); rgd=rg.g
 rgl_d={k:{l:int(n) for l,n in g.droplevel(0).items()} for k,g in rgl.groupby(level=0)}
 out['codes']=[[k,tm[k],int(c.loc[k].sum()),int(al[k]),c.loc[k].tolist(),int(ay.get(k,0)),int(rgd.loc[k].sum()),rgl_d.get(k,{}),rgd.loc[k].tolist()] for k in c.index]
 out['regTeam']={l:d[d.Language==l].groupby('team').size().to_dict() for l in REG}
+# project complete: publish achieved counts only, no targets, goals or plan figures
+PLANK=['target','goal','cum','remaining','req','peak','mile','ckpt','flat','trend','trendpath','flatpath','s0','uplift','need_mob']
+for r in [out['co']]+list(out['teams'].values()):
+    for k in PLANK: r.pop(k,None)
+    for x in r.get('langs',[]): x.pop('target',None); x.pop('perday',None)
+for k in ['milestone','mileDay','peakDay','F','strict','REM']: out.pop(k,None)
 tpl=open('tpl.html').read()
 open('dashboard.html','w').write(tpl.replace('/*DATA*/null',json.dumps(out,default=float)))
 # ---- field-team page (index.html): one record per referral code, no names / phone numbers ----
@@ -146,5 +152,5 @@ for k in allc.index:
 fo={'days':lab,'dnum':[x.day for x in days],'n':len(allc),'upto':lab[-1],'tot':int(len(v)),
     'q':[int(allc.iloc[min(int(len(allc)*p),len(allc)-1)]) for p in (0,.1,.25,.5)],'codes':F}
 open('index.html','w').write(open('field.html').read().replace('/*DATA*/null',json.dumps(fo,default=float,separators=(',',':'))))
-for T,r in out['teams'].items(): print(T,r['hindi'],'goal today',round(r['goal'][0]),'peak',round(r['peak']),'yest',int(r['yest']),'cum15',round(r['cum'][15-first]) if first<=15 else '-','cross',r['mile']['cross'])
-c=out['co']; print('CO',c['hindi'],'goal today',round(c['goal'][0]),'peak',round(c['peak']),'cross',c['mile']['cross'])
+for T,r in out['teams'].items(): print(T,'Hindi',r['hindi'],'all calls',r['calls'])
+print('CO Hindi',out['co']['hindi'],'all calls',out['co']['calls'])

@@ -135,14 +135,14 @@ nav button.on{background:linear-gradient(135deg,var(--blue),#9b6bff);color:#fff;
 
 .lbig{font-size:24px;font-weight:800;margin:4px 0 0;line-height:1.1}
 </style></head><body>
-<header><h1><span class="lg">📞</span> Calls Tracker</h1><p class="tag">Regional languages first · Hindi · every team</p><p id="hsub"></p></header>
+<header><h1><span class="lg">📞</span> Calls Tracker</h1><p class="tag">November 2026 · project completed · calls by language and team</p><p id="hsub"></p></header>
 <nav id="nav"></nav><main id="main"></main>
-<footer>Team = referral-code prefix (CR/JSSK/SB = Craftzens · WB = ParisevaOne · OD = mDigital-OD). Hindi = Hindi language calls only. Updated every morning with the previous day's calls.<br><a href="index.html" style="color:var(--blue)">← Field team page (find my count)</a></footer>
+<footer>Team = referral-code prefix (CR/JSSK/SB = Craftzens · WB = ParisevaOne · OD = mDigital-OD). Hindi = Hindi language calls only. November 2026 project completed.<br><a href="index.html" style="color:var(--blue)">← Field team page (find my count)</a></footer>
 <button id="up" aria-label="Back to top">↑</button>
 <script>
 const D=/*DATA*/null;
 const TK=['CR','WB','OD'],COL={CR:'#6d4aff',WB:'#ff7a45',OD:'#0fb5a6'};
-const N=D.days.length,LAST=D.LAST,REM=D.REM,first=LAST+1,MD=D.mileDay,MILE=D.milestone,PEAK=D.peakDay;
+const N=D.days.length,LAST=D.LAST,first=LAST+1;
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dn=n=>WD[new Date(2026,10,n).getDay()]+' '+n+' Nov', isSun=n=>new Date(2026,10,n).getDay()==0;
 const f=x=>Math.round(x).toLocaleString('en-IN'), pc=x=>Math.round(x*100)+'%', avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
@@ -240,7 +240,7 @@ function codeTable(host,rows,o){
   return `<div class="cc${op?' open':''}" data-c="${r.code}" style="--c:${COL[r.team]}"><div class="ct"><b class="code">${r.code}</b><span class="tm">${o.teams?D.teams[r.team].name.replace('mDigital-',''):''}</span></div>
   <div class="pg"><small>${lt(r)}</small></div>
   <div class="st4"><div class="g"><b>${f(r.reg)}</b><span>Regional</span></div><div><b>${r.yreg}</b><span>Yest. regional</span></div><div><b>${f(r.hindi)}</b><span>Hindi</span></div><div><b>${f(r.all)}</b><span>Total</span></div></div>
-  ${op?`<div class="cd"></div><div class="more2">${codeTip(r)}</div>`:''}</div>`};
+  ${op?`<div class="cd"></div>`:''}</div>`};
  const draw=()=>{if(!host.isConnected)return;const M=mq.matches;
   const base=rows.filter(r=>(!st.q||r.code.includes(st.q))&&(st.tf=='ALL'||r.team==st.tf));
   const rs=base.filter(sf);
@@ -255,7 +255,7 @@ function codeTable(host,rows,o){
   else{cl.innerHTML='';mre.innerHTML='';const cols=[['code','Code'],['team','Team'],['reg','Regional calls'],['yreg','Regional yesterday'],['last3','Regional last 3 days'],['hindi','Hindi calls'],['all','Total calls']].filter(c=>o.teams||c[0]!='team');
    tb.innerHTML=`<tr>${cols.map(c=>`<th class="s" data-k="${c[0]}">${c[1]}${st.k==c[0]?(st.d<0?' ▼':' ▲'):''}</th>`).join('')}<th>Regional languages</th></tr>`+rs.slice(0,300).map(r=>{
     const row=`<tr class="row" data-c="${r.code}"><td><b>${r.code}</b></td>${o.teams?`<td class="l">${D.teams[r.team].name.replace('mDigital-','')}</td>`:''}<td><b>${f(r.reg)}</b></td><td>${r.yreg}</td><td>${r.last3}</td><td>${f(r.hindi)}</td><td>${f(r.all)}</td><td class="l" style="font-size:12.5px">${lt(r)}</td></tr>`;
-    return row+(st.open==r.code?`<tr><td colspan="${cols.length+1}"><div id="cd"></div><div class="more2" style="margin-top:6px">${codeTip(r)}</div></td></tr>`:'')}).join('');
+    return row+(st.open==r.code?`<tr><td colspan="${cols.length+1}"><div id="cd"></div></td></tr>`:'')}).join('');
    tb.querySelectorAll('th.s').forEach(th=>th.onclick=()=>{const k=th.dataset.k;st.d=st.k==k?-st.d:(k=='code'||k=='team'?1:-1);st.k=k;draw()});
    tb.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{st.open=st.open==tr.dataset.c?null:tr.dataset.c;draw()});
    if(st.open){const r=rows.find(x=>x.code==st.open);if(r&&tb.querySelector('#cd'))chart(tb.querySelector('#cd'),r,150)}}};
@@ -283,7 +283,7 @@ const hrs=n=>(n/12).toLocaleString('en-IN',{minimumFractionDigits:1,maximumFract
 function overview(){const c=D.co,NH=Object.entries(c.alll).filter(e=>e[0]!='Hindi').map(e=>[e[0],e[1].reduce((p,v)=>p+v,0)]).sort((a,b)=>b[1]-a[1]);
  const dn_=NH.reduce((p,e)=>p+e[1],0);
  const AL=c.alll,sm=x=>x.reduce((p,v)=>p+v,0),hin=sm(AL.Hindi||[]),all=sm(c.alld),oth=all-hin;
- let h=`<div class="hgrid"><div class="card hero" style="border-left:5px solid var(--org)"><div class="txt"><small>🎯 Main focus · Regional languages</small><div class="big">${f(dn_)}</div><small>calls in all languages except Hindi, till date</small><div class="hchips">${NH.slice(0,3).map(e=>`<span>${e[0]} ${f(e[1])}</span>`).join('')}<em>top languages</em></div></div></div>
+ let h=`<div class="hgrid"><div class="card hero" style="border-left:5px solid var(--org)"><div class="txt"><small>🌐 Regional languages · till date</small><div class="big">${f(dn_)}</div><small>calls in all languages except Hindi, till date</small><div class="hchips">${NH.slice(0,3).map(e=>`<span>${e[0]} ${f(e[1])}</span>`).join('')}<em>top languages</em></div></div></div>
  <div class="card tot"><small>📞 Total calls till date · all languages</small><div class="big">${f(all)}</div><small class="tsub">${D.days[N-1]} · ${f(c.alld[c.alld.length-1])} calls on the last day</small><div class="tsm"><span>Hindi <b>${f(hin)}</b> <em>(${hrs(hin)} Hours)</em></span><span>Other languages <b>${f(oth)}</b> <em>(${hrs(oth)} Hours)</em></span></div></div></div>
 <div class="card dcard" style="margin-top:12px"><h2>📈 Daily calls · all languages</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div>
   <div class="card" style="margin-top:12px"><h2>Regional languages</h2><p class="sub">Tap a language for its daily chart and team split.</p><div class="grid g4" id="rg" style="margin-top:10px"></div></div>`;
@@ -301,14 +301,14 @@ function mount_overview(){const c=D.co;
  mount('o-r',{x:MONTH.slice(0,N),tl:tlab,h:220,bars:[{n:'Regional calls',c:'#ff7a45',v:c.regd}],extra:i=>`<div class="bk">${REGL.map(l=>[l,c.regl[l][i]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).map(([l,v])=>`<div><span style="color:${lc(l)}">●</span> ${l}: <b>${f(v)}</b></div>`).join('')}</div>`});
  mount('o-t',{x:MONTH.slice(0,N),tl:tlab,h:240,lines:TK.map(t=>({n:D.teams[t].name,c:COL[t],v:D.teams[t].hd,dots:1}))});
  mount('o-c',{x:MONTH,tl:tlab,h:240,lines:[{n:'Done so far',c:'#6d4aff',w:3,v:pad(c.cumact,0)}]})}
-function team(T){const r=D.teams[T],col=COL[T],tips=teamTips(T);
- let h=`<div class="card dcard" style="margin-bottom:12px"><h2>📈 Daily calls · all languages · ${r.name}</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div><div class="card" style="border-left:5px solid var(--org)"><h2>🎯 Regional languages · ${r.name}</h2><p class="sub">Tap a language to see its day-by-day counts. Counts are this team's own calls in that language.</p><div class="grid g3 langs" style="margin-top:8px">${r.langs.map((x,i)=>langTile(x.lang,x.done,0,`data-i="${i}"`)).join('')}</div></div>`;
+function team(T){const r=D.teams[T],col=COL[T];
+ let h=`<div class="card dcard" style="margin-bottom:12px"><h2>📈 Daily calls · all languages · ${r.name}</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div><div class="card" style="border-left:5px solid var(--org)"><h2>🌐 Regional languages · ${r.name}</h2><p class="sub">Tap a language to see its day-by-day counts. Counts are this team's own calls in that language.</p><div class="grid g3 langs" style="margin-top:8px">${r.langs.map((x,i)=>langTile(x.lang,x.done,0,`data-i="${i}"`)).join('')}</div></div>`;
  h+=othCard(r.oth,'');
  h+=hindiCard(r,r.name);
- h+=`<div class="card" style="margin-top:12px"><h2>💡 Tips to increase regional calls</h2><p class="sub">Based on this team's own codes</p><div class="acts" style="margin-top:8px">${tips.map((a,i)=>`<div class="act"><div class="n">${i+1}</div><div><b>${a[0]} ${a[1]}</b><span>${a[2]}</span></div></div>`).join('')}</div></div>
+ h+=`
  <div class="grid g2" style="margin-top:12px"><div class="card"><h2>Daily regional calls</h2><p class="sub">All regional languages, ${r.name}. Orange columns are Sundays.</p><div id="t-r"></div></div><div class="card"><h2>Hindi running total</h2><p class="sub">Line = Hindi calls so far.</p><div id="t-c"></div></div></div>
  <div class="card" style="margin-top:12px"><h2>📥 Yesterday's sheet</h2><p class="sub">Every ${r.name} code with its total call count for ${D.days[N-1]}, as one image to share.</p><button class="dlb" onclick="dlSheet('${T}',this)">⬇ Download image</button></div>
- <div class="card" style="margin-top:12px"><h2>Referral codes</h2><p class="sub">Every ${r.name} code, most regional calls first. Tap a code for its daily chart and a tip.</p><div id="ct"></div></div>
+ <div class="card" style="margin-top:12px"><h2>Referral codes</h2><p class="sub">Every ${r.name} code, most regional calls first. Tap a code for its daily chart.</p><div id="ct"></div></div>
  <div class="grid g2" style="margin-top:12px"><div class="card"><h2>⏰ When calls happen</h2><p class="sub">Average Hindi calls in each hour of the day.</p><div id="th"></div></div><div class="card"><h2>Day × hour map</h2><p class="sub">Darker = more calls. Hover for numbers.</p><div class="heat" id="hm"></div></div></div>`;
  return h}
 function mount_team(T){const r=D.teams[T],col=COL[T];
