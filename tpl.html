@@ -286,12 +286,17 @@ function dailyChart(c,bc){c=c||D.co;bc=bc||'#6d4aff';const DCSEL=new Set(),x=MON
 const hrs=n=>(n/12).toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
 function summaryCard(c,scope){const sm=x=>x.reduce((p,v)=>p+v,0),L=Object.entries(c.alll).map(([l,a])=>[l,sm(a)]).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),tot=sm(c.alld),sh=v=>{const p=v/tot*100;return (p<1?p.toFixed(1):Math.round(p))+'%'};
  return `<div class="card sumc"><small>📞 Total calls · ${scope}</small><div class="big">${f(tot)}</div><small class="tsub">1–${D.dnum[N-1]} Nov 2026 · ${hrs(tot)} hours (12 calls = 1 hr) · ${L.length} languages</small><div class="sbar">${L.map(([l,v])=>`<i style="width:${v/tot*100}%;background:${lc(l)}" title="${l}: ${f(v)}"></i>`).join('')}</div><h3>Language-wise total <span>· tap a language for its daily counts</span></h3><div class="grid g4" id="sl">${L.map(([l,v])=>`<details class="tile lang" data-l="${l}" style="--lc:${lc(l)}"><summary><b>${l}<em class="pcb">${sh(v)}</em></b><div class="lbig" style="color:${lc(l)}">${f(v)}</div><span>calls</span><em class="hint">Tap for daily counts ▾</em></summary><div class="ld"></div></details>`).join('')}</div></div>`}
+function mountHours(thId,hmId,avgH,heat,col,lbl){mount(thId,{x:Array.from({length:24},(_,i)=>i),tl:i=>i+':00–'+(i+1)+':00',h:200,bars:[{n:lbl,c:col,v:avgH}],fmt:v=>f(v)});
+ const mx=Math.max(...heat.flat(),1);let s='<div></div>'+Array.from({length:24},(_,i)=>`<div class="h">${i%3==0?i:''}</div>`).join('');
+ heat.forEach((row,d)=>{s+=`<div class="r">${D.days[d].split(' ').slice(0,2).join(' ')}</div>`+row.map((v,h)=>`<div title="${D.days[d]} ${h}:00 → ${f(v)} calls" style="background:${col};opacity:${.07+.93*v/mx}"></div>`).join('')});const el=document.getElementById(hmId);if(el)el.innerHTML=s}
+function hourCards(thId,hmId,what){return `<div class="grid g2" style="margin-top:12px"><div class="card"><h2>⏰ When calls happen</h2><p class="sub">Average ${what} in each hour of the day.</p><div id="${thId}"></div></div><div class="card"><h2>Day × hour map</h2><p class="sub">${what[0].toUpperCase()+what.slice(1)}. Darker = more calls. Hover for numbers.</p><div class="heat" id="${hmId}"></div></div></div>`}
 function overview(){const c=D.co,NH=Object.entries(c.alll).filter(e=>e[0]!='Hindi').map(e=>[e[0],e[1].reduce((p,v)=>p+v,0)]).sort((a,b)=>b[1]-a[1]);
  const dn_=NH.reduce((p,e)=>p+e[1],0);
  const AL=c.alll,sm=x=>x.reduce((p,v)=>p+v,0),hin=sm(AL.Hindi||[]),all=sm(c.alld),oth=all-hin;
  let h=summaryCard(c,'all teams')+`
 <div class="card dcard" style="margin-top:12px"><h2>📈 Daily calls · all languages</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div>
 `;
+ h+=hourCards('o-th','o-hm','calls in all languages');
  h+=`<h2 style="margin:18px 2px 8px;font-size:17px">Teams <span style="font-weight:400;font-size:13px;color:var(--mut)">· tap a card to open</span></h2><div class="grid g3">`;
  TK.forEach(t=>{const r=D.teams[t],rg=r.regd.reduce((p,x)=>p+x,0);h+=`<div class="card tcard" style="--c:${COL[t]}" onclick="go('${t}')"><b style="font-size:16px">${r.name}</b><div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><span class="sub" style="margin:0">Regional calls</span><br><b style="font-size:20px">${f(rg)}</b></div><div><span class="sub" style="margin:0">Yesterday</span><br><b style="font-size:20px">${f(r.regd[r.regd.length-1])}</b></div></div><div class="spk">${spark(r.regd,COL[t])}<small>regional calls per day</small></div><div style="font-size:13.5px;margin-top:10px">Hindi calls: <b>${f(r.hindi)}</b></div></div>`});
  h+=`</div><div class="card" style="margin-top:12px"><h2>Daily regional calls</h2><p class="sub">All regional languages, whole company. Hover or tap a day to see each language's count.</p><div id="o-r"></div></div>
@@ -300,6 +305,7 @@ function overview(){const c=D.co,NH=Object.entries(c.alll).filter(e=>e[0]!='Hind
  return h}
 function mount_overview(){const c=D.co;
  dailyChart();
+ mountHours('o-th','o-hm',c.hourAll,c.heatAll,'#6d4aff','Avg calls, all languages');
  bindLangs(document.getElementById('sl'),el=>c.alll[el.dataset.l],l=>REGL.includes(l)?teamSplit(l):'');
  mount('o-r',{x:MONTH.slice(0,N),tl:tlab,h:220,bars:[{n:'Regional calls',c:'#ff7a45',v:c.regd}],extra:i=>`<div class="bk">${REGL.map(l=>[l,c.regl[l][i]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).map(([l,v])=>`<div><span style="color:${lc(l)}">●</span> ${l}: <b>${f(v)}</b></div>`).join('')}</div>`});
  mount('o-t',{x:MONTH.slice(0,N),tl:tlab,h:240,lines:TK.map(t=>({n:D.teams[t].name,c:COL[t],v:D.teams[t].hd,dots:1}))});
@@ -309,8 +315,9 @@ function team(T){const r=D.teams[T],col=COL[T];
  h+=`
  <div class="grid g2" style="margin-top:12px"><div class="card"><h2>Daily regional calls</h2><p class="sub">All regional languages, ${r.name}. Orange columns are Sundays.</p><div id="t-r"></div></div><div class="card"><h2>Hindi running total</h2><p class="sub">Line = Hindi calls so far.</p><div id="t-c"></div></div></div>
  <div class="card" style="margin-top:12px"><h2>📥 Yesterday's sheet</h2><p class="sub">Every ${r.name} code with its total call count for ${D.days[N-1]}, as one image to share.</p><button class="dlb" onclick="dlSheet('${T}',this)">⬇ Download image</button></div>
+ <div class="grid g2" style="margin-top:12px"><div class="card"><h2>⏰ When calls happen</h2><p class="sub">Average Hindi calls in each hour of the day.</p><div id="th"></div></div><div class="card"><h2>Day × hour map</h2><p class="sub">Hindi calls. Darker = more calls. Hover for numbers.</p><div class="heat" id="hm"></div></div></div>
  <div class="card" style="margin-top:12px"><h2>Referral codes</h2><p class="sub">Every ${r.name} code, most regional calls first. Tap a code for its daily chart.</p><div id="ct"></div></div>
- <div class="grid g2" style="margin-top:12px"><div class="card"><h2>⏰ When calls happen</h2><p class="sub">Average Hindi calls in each hour of the day.</p><div id="th"></div></div><div class="card"><h2>Day × hour map</h2><p class="sub">Darker = more calls. Hover for numbers.</p><div class="heat" id="hm"></div></div></div>`;
+`;
  return h}
 function mount_team(T){const r=D.teams[T],col=COL[T];
  dailyChart(r,col);
@@ -318,9 +325,7 @@ function mount_team(T){const r=D.teams[T],col=COL[T];
  mount('t-c',{x:MONTH.slice(0,N),tl:tlab,h:210,lines:[{n:'Done so far',c:col,w:3,v:r.cumact}]});
  codeTable(document.getElementById('ct'),codeRows(T),{});
  bindLangs(document.getElementById('sl'),el=>r.alll[el.dataset.l]);
- mount('th',{x:Array.from({length:24},(_,i)=>i),tl:i=>i+':00–'+(i+1)+':00',h:200,bars:[{n:'Avg Hindi calls',c:col,v:r.hourAvg}],fmt:v=>f(v)});
- const mx=Math.max(...r.heat.flat(),1);let s='<div></div>'+Array.from({length:24},(_,i)=>`<div class="h">${i%3==0?i:''}</div>`).join('');
- r.heat.forEach((row,d)=>{s+=`<div class="r">${D.days[d].split(' ').slice(0,2).join(' ')}</div>`+row.map((v,h)=>`<div title="${D.days[d]} ${h}:00 → ${v} calls" style="background:${col};opacity:${.07+.93*v/mx}"></div>`).join('')});document.getElementById('hm').innerHTML=s}
+ mountHours('th','hm',r.hourAvg,r.heat,col,'Avg Hindi calls')}
 function codesPage(){return `<div class="card"><h2>All referral codes (${D.codes.length})</h2><p class="sub">Every code with calls, all three teams. Most regional calls first. Search, filter, sort, and tap a row.</p><div id="ca"></div></div>`}
 function mount_codes(){codeTable(document.getElementById('ca'),codeRows(),{search:1,teams:1})}
 /* ---------- yesterday's sheet as an image ---------- */

@@ -80,7 +80,8 @@ hs=d[d.hin]; hsum=int(hs.groupby('date').size().reindex(days,fill_value=0).sum()
 chd=hs.groupby('date').size().reindex(days,fill_value=0).values
 out={'nomile':not MILESTONE,'days':lab,'dnum':[x.day for x in days],'LAST':LAST,'REM':REM,'milestone':MILE,'F':F,'mileDay':MILE_DAY,'peakDay':(MILE_DAY if (STRICT and LAST<MILE_DAY) else PEAK_DAY),'strict':bool(STRICT and LAST<MILE_DAY),
  'co':series(chd,hsum,TH,MILE)}
-out['co'].update(calls=len(d),odia=int((d.Language=='Odia').sum()),eng=int((d.Language=='English').sum()),
+_ha=d.groupby(['date','hour']).size().unstack(fill_value=0).reindex(index=days,columns=range(24),fill_value=0)  # all calls, all languages
+out['co'].update(heatAll=_ha.values.tolist(),hourAll=_ha.loc[days[1:]].mean().round(1).tolist(),calls=len(d),odia=int((d.Language=='Odia').sum()),eng=int((d.Language=='English').sum()),
  reg={l:int((d.Language==l).sum()) for l in REG},regt=REGT,
  oth={l:int(n) for l,n in d[~d.Language.isin(REG+['Hindi'])].Language.value_counts().items()},
  regl={l:d[d.Language==l].groupby('date').size().reindex(days,fill_value=0).tolist() for l in REG},
