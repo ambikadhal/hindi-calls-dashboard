@@ -19,7 +19,7 @@ files=sorted(glob.glob('data/*.xlsx'))
 d=pd.concat([pd.read_excel(f,sheet_name='Calls') for f in files],ignore_index=True).drop_duplicates('Call ID')
 dt=pd.to_datetime(d['Call date (IST)'],format='%d %b %Y, %I:%M %p')
 d['date']=dt.dt.normalize(); d['hour']=dt.dt.hour
-UPTO=pd.Timestamp('2026-11-28')  # show every day in the export; 27-28 Nov are partial (still in QC)
+UPTO=pd.Timestamp('2026-11-28')  # last day shown
 d=d[d.date<=UPTO].copy()
 d['code']=d['Referral code'].astype(str).str.upper().str.replace(r'^[^A-Z0-9]+','',regex=True)
 # tidy typos: trailing punctuation, and spaced codes like 'CRIT 32' -> 'CRIT32' when that is a code seen cleanly elsewhere

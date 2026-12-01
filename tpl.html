@@ -134,6 +134,10 @@ nav button.on{background:linear-gradient(135deg,var(--blue),#9b6bff);color:#fff;
 .dlb{border:0;background:var(--blue);color:#fff;border-radius:22px;padding:11px 22px;font:inherit;font-weight:600;cursor:pointer}.dlb:active{transform:scale(.97)}
 
 .lbig{font-size:24px;font-weight:800;margin:4px 0 0;line-height:1.1}
+.sumc{border-top:4px solid var(--blue);background:linear-gradient(160deg,var(--card),var(--soft))}.sumc>small{color:var(--mut);font-size:13px}.sumc .big{font-size:48px;font-weight:800;line-height:1.05;margin:4px 0;color:var(--blue)}.sumc .tsub{display:block}
+.sbar{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 4px;background:var(--line)}.sbar i{display:block;height:100%}
+.sumc h3{margin:14px 0 8px;font-size:15px}.sumc h3 span{font-weight:400;font-size:12.5px;color:var(--mut)}
+@media(max-width:700px){.sumc .big{font-size:40px}}
 </style></head><body>
 <header><h1><span class="lg">📞</span> Calls Tracker</h1><p class="tag">November 2026 · project completed · calls by language and team</p><p id="hsub"></p></header>
 <nav id="nav"></nav><main id="main"></main>
@@ -280,15 +284,14 @@ function dailyChart(c,bc){c=c||D.co;bc=bc||'#6d4aff';const DCSEL=new Set(),x=MON
  chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;if(!l)DCSEL.clear();else DCSEL.has(l)?DCSEL.delete(l):DCSEL.add(l);drawC()};
  drawC()}
 const hrs=n=>(n/12).toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
+function summaryCard(c,scope){const sm=x=>x.reduce((p,v)=>p+v,0),L=Object.entries(c.alll).map(([l,a])=>[l,sm(a)]).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),tot=sm(c.alld),sh=v=>{const p=v/tot*100;return (p<1?p.toFixed(1):Math.round(p))+'%'};
+ return `<div class="card sumc"><small>📞 Total calls · ${scope}</small><div class="big">${f(tot)}</div><small class="tsub">1–${D.dnum[N-1]} Nov 2026 · ${hrs(tot)} hours (12 calls = 1 hr) · ${L.length} languages</small><div class="sbar">${L.map(([l,v])=>`<i style="width:${v/tot*100}%;background:${lc(l)}" title="${l}: ${f(v)}"></i>`).join('')}</div><h3>Language-wise total <span>· tap a language for its daily counts</span></h3><div class="grid g4" id="sl">${L.map(([l,v])=>`<details class="tile lang" data-l="${l}" style="--lc:${lc(l)}"><summary><b>${l}<em class="pcb">${sh(v)}</em></b><div class="lbig" style="color:${lc(l)}">${f(v)}</div><span>calls</span><em class="hint">Tap for daily counts ▾</em></summary><div class="ld"></div></details>`).join('')}</div></div>`}
 function overview(){const c=D.co,NH=Object.entries(c.alll).filter(e=>e[0]!='Hindi').map(e=>[e[0],e[1].reduce((p,v)=>p+v,0)]).sort((a,b)=>b[1]-a[1]);
  const dn_=NH.reduce((p,e)=>p+e[1],0);
  const AL=c.alll,sm=x=>x.reduce((p,v)=>p+v,0),hin=sm(AL.Hindi||[]),all=sm(c.alld),oth=all-hin;
- let h=`<div class="hgrid"><div class="card hero" style="border-left:5px solid var(--org)"><div class="txt"><small>🌐 Regional languages · till date</small><div class="big">${f(dn_)}</div><small>calls in all languages except Hindi, till date</small><div class="hchips">${NH.slice(0,3).map(e=>`<span>${e[0]} ${f(e[1])}</span>`).join('')}<em>top languages</em></div></div></div>
- <div class="card tot"><small>📞 Total calls till date · all languages</small><div class="big">${f(all)}</div><small class="tsub">${D.days[N-1]} · ${f(c.alld[c.alld.length-1])} calls on the last day</small><div class="tsm"><span>Hindi <b>${f(hin)}</b> <em>(${hrs(hin)} Hours)</em></span><span>Other languages <b>${f(oth)}</b> <em>(${hrs(oth)} Hours)</em></span></div></div></div>
+ let h=summaryCard(c,'all teams')+`
 <div class="card dcard" style="margin-top:12px"><h2>📈 Daily calls · all languages</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div>
-  <div class="card" style="margin-top:12px"><h2>Regional languages</h2><p class="sub">Tap a language for its daily chart and team split.</p><div class="grid g4" id="rg" style="margin-top:10px"></div></div>`;
- h+=othCard(c.oth,'Bhojpuri and Haryanvi are not part of the Hindi count.');
- h+=hindiCard(c,'company');
+`;
  h+=`<h2 style="margin:18px 2px 8px;font-size:17px">Teams <span style="font-weight:400;font-size:13px;color:var(--mut)">· tap a card to open</span></h2><div class="grid g3">`;
  TK.forEach(t=>{const r=D.teams[t],rg=r.regd.reduce((p,x)=>p+x,0);h+=`<div class="card tcard" style="--c:${COL[t]}" onclick="go('${t}')"><b style="font-size:16px">${r.name}</b><div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><span class="sub" style="margin:0">Regional calls</span><br><b style="font-size:20px">${f(rg)}</b></div><div><span class="sub" style="margin:0">Yesterday</span><br><b style="font-size:20px">${f(r.regd[r.regd.length-1])}</b></div></div><div class="spk">${spark(r.regd,COL[t])}<small>regional calls per day</small></div><div style="font-size:13.5px;margin-top:10px">Hindi calls: <b>${f(r.hindi)}</b></div></div>`});
  h+=`</div><div class="card" style="margin-top:12px"><h2>Daily regional calls</h2><p class="sub">All regional languages, whole company. Hover or tap a day to see each language's count.</p><div id="o-r"></div></div>
@@ -297,14 +300,12 @@ function overview(){const c=D.co,NH=Object.entries(c.alll).filter(e=>e[0]!='Hind
  return h}
 function mount_overview(){const c=D.co;
  dailyChart();
- renderRg();
+ bindLangs(document.getElementById('sl'),el=>c.alll[el.dataset.l],l=>REGL.includes(l)?teamSplit(l):'');
  mount('o-r',{x:MONTH.slice(0,N),tl:tlab,h:220,bars:[{n:'Regional calls',c:'#ff7a45',v:c.regd}],extra:i=>`<div class="bk">${REGL.map(l=>[l,c.regl[l][i]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).map(([l,v])=>`<div><span style="color:${lc(l)}">●</span> ${l}: <b>${f(v)}</b></div>`).join('')}</div>`});
  mount('o-t',{x:MONTH.slice(0,N),tl:tlab,h:240,lines:TK.map(t=>({n:D.teams[t].name,c:COL[t],v:D.teams[t].hd,dots:1}))});
- mount('o-c',{x:MONTH,tl:tlab,h:240,lines:[{n:'Done so far',c:'#6d4aff',w:3,v:pad(c.cumact,0)}]})}
+ mount('o-c',{x:MONTH.slice(0,N),tl:tlab,h:240,lines:[{n:'Done so far',c:'#6d4aff',w:3,v:c.cumact}]})}
 function team(T){const r=D.teams[T],col=COL[T];
- let h=`<div class="card dcard" style="margin-bottom:12px"><h2>📈 Daily calls · all languages · ${r.name}</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div><div class="card" style="border-left:5px solid var(--org)"><h2>🌐 Regional languages · ${r.name}</h2><p class="sub">Tap a language to see its day-by-day counts. Counts are this team's own calls in that language.</p><div class="grid g3 langs" style="margin-top:8px">${r.langs.map((x,i)=>langTile(x.lang,x.done,0,`data-i="${i}"`)).join('')}</div></div>`;
- h+=othCard(r.oth,'');
- h+=hindiCard(r,r.name);
+ let h=summaryCard(r,r.name)+`<div class="card dcard" style="margin-top:12px"><h2>📈 Daily calls · all languages · ${r.name}</h2><p class="sub">Bars show every call per day. Tap a language below to add its own daily line to the same chart.</p><div class="lchips" id="dcl"></div><div id="dcc"></div><div class="dsum" id="dcs"></div></div>`;
  h+=`
  <div class="grid g2" style="margin-top:12px"><div class="card"><h2>Daily regional calls</h2><p class="sub">All regional languages, ${r.name}. Orange columns are Sundays.</p><div id="t-r"></div></div><div class="card"><h2>Hindi running total</h2><p class="sub">Line = Hindi calls so far.</p><div id="t-c"></div></div></div>
  <div class="card" style="margin-top:12px"><h2>📥 Yesterday's sheet</h2><p class="sub">Every ${r.name} code with its total call count for ${D.days[N-1]}, as one image to share.</p><button class="dlb" onclick="dlSheet('${T}',this)">⬇ Download image</button></div>
@@ -314,9 +315,9 @@ function team(T){const r=D.teams[T],col=COL[T];
 function mount_team(T){const r=D.teams[T],col=COL[T];
  dailyChart(r,col);
  mount('t-r',{x:MONTH.slice(0,N),tl:tlab,shade:MONTH.slice(0,N).map((n,i)=>isSun(n)?i:-1).filter(i=>i>=0),h:210,bars:[{n:'Regional calls',c:col,v:r.regd}]});
- mount('t-c',{x:MONTH,tl:tlab,h:210,lines:[{n:'Done so far',c:col,w:3,v:pad(r.cumact,0)}]});
+ mount('t-c',{x:MONTH.slice(0,N),tl:tlab,h:210,lines:[{n:'Done so far',c:col,w:3,v:r.cumact}]});
  codeTable(document.getElementById('ct'),codeRows(T),{});
- bindLangs(document,el=>r.langs[+el.dataset.i].daily);
+ bindLangs(document.getElementById('sl'),el=>r.alll[el.dataset.l]);
  mount('th',{x:Array.from({length:24},(_,i)=>i),tl:i=>i+':00–'+(i+1)+':00',h:200,bars:[{n:'Avg Hindi calls',c:col,v:r.hourAvg}],fmt:v=>f(v)});
  const mx=Math.max(...r.heat.flat(),1);let s='<div></div>'+Array.from({length:24},(_,i)=>`<div class="h">${i%3==0?i:''}</div>`).join('');
  r.heat.forEach((row,d)=>{s+=`<div class="r">${D.days[d].split(' ').slice(0,2).join(' ')}</div>`+row.map((v,h)=>`<div title="${D.days[d]} ${h}:00 → ${v} calls" style="background:${col};opacity:${.07+.93*v/mx}"></div>`).join('')});document.getElementById('hm').innerHTML=s}
@@ -352,7 +353,7 @@ function render(keep){let k=location.hash.slice(1);if(!TABS.some(t=>t[0]==k))k='
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==k?'on':''}" onclick="go('${t[0]}')"><span class="ic">${t[2]}</span><span class="lf">${t[1]}</span><span class="ls">${t[3]}</span></button>`).join('');
  const m=document.getElementById('main');m.innerHTML=k=='ov'?overview():k=='codes'?codesPage():team(k);
  if(k=='ov')mount_overview();else if(k=='codes')mount_codes();else mount_team(k);fx(m);if(!keep)scrollTo(0,0);const on=document.querySelector('nav button.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})}
-document.getElementById('hsub').innerHTML=`<span class="pill">Data up to ${D.days[N-1]}</span><span class="pill">⏳ 27–28 Nov partial, still in QC</span>`;
+document.getElementById('hsub').innerHTML=`<span class="pill">Data up to ${D.days[N-1]}</span>`;
 let _b=innerWidth<520?1:innerWidth<700?2:3,_t;addEventListener('resize',()=>{clearTimeout(_t);_t=setTimeout(()=>{const b=innerWidth<520?1:innerWidth<700?2:3;if(b!=_b){_b=b;render(1)}},250)});
 const up=document.getElementById('up');up.onclick=()=>scrollTo({top:0,behavior:'smooth'});addEventListener('scroll',()=>up.classList.toggle('show',scrollY>500),{passive:true});
 addEventListener('hashchange',()=>render());render();
