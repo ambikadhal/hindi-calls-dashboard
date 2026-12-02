@@ -16,6 +16,10 @@ STRICT=MILESTONE    # hit MILE by MILE_DAY EOD strictly
 CR_START=6000   # Craftzens goal for the first plan day is never below this; every other team/company is raised by the same factor
 
 files=sorted(glob.glob('data/*.xlsx'))
+# a whole-month export is the source of truth: QC can delete calls, so older files must not add them back
+_full=glob.glob('data/*_2026-11-01_to_2026-11-30*.xlsx')
+if _full: files=[max(_full,key=os.path.getmtime)]
+print('reading',files)
 d=pd.concat([pd.read_excel(f,sheet_name='Calls') for f in files],ignore_index=True).drop_duplicates('Call ID')
 dt=pd.to_datetime(d['Call date (IST)'],format='%d %b %Y, %I:%M %p')
 d['date']=dt.dt.normalize(); d['hour']=dt.dt.hour
